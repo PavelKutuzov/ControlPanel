@@ -50,6 +50,7 @@ C_SOURCES =  \
 	codebase/main_fw/middleware/Common/time/time_app.c \
 	codebase/main_fw/middleware/upload_config_service/upl_cfg_service.c \
 	codebase/main_fw/middleware/async_xmodem-master/xmodem_server.c \
+	codebase/main_fw/middleware/EEPROM_Emulation/Implementation/Latest/eeprom_emulation.c \
 	codebase/main_fw/application/manager/manager.c \
 	/home/pavel/Projects/LIB/FreeRTOSv202210.01-LTS/FreeRTOS-LTS/FreeRTOS/FreeRTOS-Kernel/timers.c \
 	/home/pavel/Projects/LIB/FreeRTOSv202210.01-LTS/FreeRTOS-LTS/FreeRTOS/FreeRTOS-Kernel/tasks.c \
@@ -87,7 +88,11 @@ C_INCLUDES =  \
 	-I/home/pavel/Projects/LIB/FreeRTOSv202210.01-LTS/FreeRTOS-LTS/FreeRTOS/FreeRTOS-Kernel/portable/GCC/ARM_CM3 \
 	-I/home/pavel/Projects/LIB/printf-master/printf \
 	-Icodebase/main_fw/middleware/debug_print \
-	-Icodebase/main_fw/middleware/CLI
+	-Icodebase/main_fw/middleware/CLI \
+	-Icodebase/main_fw/hardware/drivers \
+	-Icodebase/main_fw/middleware/EEPROM_Emulation/Interface \
+	-Icodebase/main_fw/middleware/EEPROM_Emulation/Implementation/Latest \
+	-Icodebase/main_fw/middleware/EEPROM_Emulation \
 
 # ASM sources
 ASM_SOURCES =  \

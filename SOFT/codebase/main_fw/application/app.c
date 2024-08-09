@@ -33,6 +33,7 @@
 #include "manager.h"
 #include "debug_print.h"
 #include "cli.h"
+#include "eeprom_emulation.h"
 
 
 
@@ -77,9 +78,12 @@
  * @warning no exit from this function!
  *
  */
+uint32_t addr = 0;
+uint8_t data[20] = {"data reacor test aa"};
 void app_entry_point(void)
 {
     bsp_init();
+    EMEEP_Init();
 
     xTaskCreate(MGMT_task_main,
                 MGMT_TASK_NAME,

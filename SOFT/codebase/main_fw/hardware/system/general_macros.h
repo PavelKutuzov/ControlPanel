@@ -15,6 +15,18 @@
 // Declarations of global (public) data types
 //**************************************************************************************************
 
+// Maximum possible values each of the C data type
+#define U8_MAX_VALUE            (0xFFU)
+#define U16_MAX_VALUE           (0xFFFFU)
+#define U32_MAX_VALUE           (0xFFFFFFFFUL)
+#define U64_MAX_VALUE           (0xFFFFFFFFFFFFFFFFULL)
+
+// Number of bits in each of the C data type
+#define U8_BIT_QTY              (8U)
+#define U16_BIT_QTY             (16U)
+#define U32_BIT_QTY             (32U)
+#define U64_BIT_QTY             (64U)
+
 // Null pointer
 #define NULL_PTR                (0U)
 
