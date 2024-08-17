@@ -25,7 +25,7 @@ C_DEFS =  \
 -DSTM32F10X_MD \
 -DUSE_STDPERIPH_DRIVER
 
-AS_DEFS = 
+# AS_DEFS =
 
 C_SOURCES =  \
 	codebase/main_fw//application/main.c \
@@ -47,7 +47,18 @@ C_SOURCES =  \
 	codebase/main_fw/middleware/Circular_Buffer/Latest/circ_buffer.c \
 	codebase/main_fw/middleware/Common/scr/crc.c \
 	codebase/main_fw/middleware/upload_config_service/upl_cfg_service.c \
-	codebase/main_fw/middleware/async_xmodem-master/xmodem_server.c
+	codebase/main_fw/middleware/async_xmodem-master/xmodem_server.c \
+	codebase/main_fw/application/manager/manager.c \
+	/home/pavel/Projects/LIB/FreeRTOSv202210.01-LTS/FreeRTOS-LTS/FreeRTOS/FreeRTOS-Kernel/timers.c \
+	/home/pavel/Projects/LIB/FreeRTOSv202210.01-LTS/FreeRTOS-LTS/FreeRTOS/FreeRTOS-Kernel/tasks.c \
+	/home/pavel/Projects/LIB/FreeRTOSv202210.01-LTS/FreeRTOS-LTS/FreeRTOS/FreeRTOS-Kernel/croutine.c \
+	/home/pavel/Projects/LIB/FreeRTOSv202210.01-LTS/FreeRTOS-LTS/FreeRTOS/FreeRTOS-Kernel/event_groups.c \
+	/home/pavel/Projects/LIB/FreeRTOSv202210.01-LTS/FreeRTOS-LTS/FreeRTOS/FreeRTOS-Kernel/list.c \
+	/home/pavel/Projects/LIB/FreeRTOSv202210.01-LTS/FreeRTOS-LTS/FreeRTOS/FreeRTOS-Kernel/queue.c \
+	/home/pavel/Projects/LIB/FreeRTOSv202210.01-LTS/FreeRTOS-LTS/FreeRTOS/FreeRTOS-Kernel/stream_buffer.c \
+	/home/pavel/Projects/LIB/FreeRTOSv202210.01-LTS/FreeRTOS-LTS/FreeRTOS/FreeRTOS-Kernel/portable/GCC/ARM_CM3/port.c \
+	/home/pavel/Projects/LIB/FreeRTOSv202210.01-LTS/FreeRTOS-LTS/FreeRTOS/FreeRTOS-Kernel/portable/MemMang/heap_4.c \
+	/home/pavel/Projects/LIB/FreeRTOSv202210.01-LTS/FreeRTOS-LTS/FreeRTOS/FreeRTOS-Kernel/portable/Common/mpu_wrappers.c \
 
 C_INCLUDES =  \
 	-Icodebase/main_fw/application \
@@ -62,8 +73,11 @@ C_INCLUDES =  \
 	-Icodebase/main_fw/middleware/Circular_Buffer/Latest \
 	-Icodebase/main_fw/middleware/Common/inc \
 	-Icodebase/main_fw/middleware/upload_config_service \
-	-Icodebase/main_fw/middleware/async_xmodem-master
-
+	-Icodebase/main_fw/middleware/async_xmodem-master \
+	-Icodebase/main_fw/application/manager/ \
+	-Icodebase/main_fw/middleware/FreeRTOS \
+	-I/home/pavel/Projects/LIB/FreeRTOSv202210.01-LTS/FreeRTOS-LTS/FreeRTOS/FreeRTOS-Kernel/include \
+	-I/home/pavel/Projects/LIB/FreeRTOSv202210.01-LTS/FreeRTOS-LTS/FreeRTOS/FreeRTOS-Kernel/portable/GCC/ARM_CM3
 
 # ASM sources
 ASM_SOURCES =  \

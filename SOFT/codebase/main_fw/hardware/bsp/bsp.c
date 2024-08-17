@@ -147,10 +147,10 @@ void Delay(uint16_t time)
     TIM_Cmd(TIM2, DISABLE);
 }
 
-void SysTick_Handler(void)
-{
-	bsp_current_time_ms++;
-}
+// void SysTick_Handler(void)
+// {
+// 	bsp_current_time_ms++;
+// }
 
 uint64_t bsp_get_current_time(void)
 {

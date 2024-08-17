@@ -28,6 +28,9 @@
 #include "string.h"
 #include "circ_buffer.h"
 #include "upl_cfg_service.h"
+#include "FreeRTOS.h"
+#include "task.h"
+#include "manager.h"
 
 
 
@@ -66,7 +69,6 @@
 /******************************************************************************
  * PUBLIC FUNCTIONS
  ******************************************************************************/
-
 /**
  * @brief Application entry point
  *
@@ -76,16 +78,20 @@
 void app_entry_point(void)
 {
     bsp_init();
-    encoder_init();
-    buttons_init();
-	control_init();
-	upl_cfg_srvc_init();
+
+    xTaskCreate(MGMT_task_main,
+                MGMT_TASK_NAME,
+                MGMT_TASK_STACK_SIZE,
+                NULL,
+                MGMT_TASK_PRIORITY,
+                NULL);
+
+    /* Start scheduler */
+    vTaskStartScheduler();
 
     for (;;)
     {
-        control_poll();
-		upl_cfg_srvc_process();
-        // Delay(250);
+
     }
 }
 
@@ -140,6 +146,16 @@ void HardFault_Handler(void)
     }
 }
 
+void vApplicationStackOverflowHook( TaskHandle_t xTask, char *pcTaskName )
+{
+
+    while(1)
+    {
+        USART_SendData(USART1, 0xf0);
+        while (RESET == USART_GetFlagStatus(USART1, USART_FLAG_TXE));
+    }
+
+}
 
 
 /******************************************************************************
