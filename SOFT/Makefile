@@ -20,6 +20,7 @@ TARGET = encoder_panel
 DEBUG = 1			# debug build?
 OPT = -Og			# optimization
 CPU = -mcpu=cortex-m3
+STD = -std=c99
 
 C_DEFS =  \
 -DSTM32F10X_MD \
@@ -45,7 +46,8 @@ C_SOURCES =  \
 	codebase/main_fw/hardware/mcu_hal/STM32F10x_StdPeriph_Driver/src/stm32f10x_flash.c \
 	codebase/main_fw/hardware/mcu_hal/system_stm32f10x.c \
 	codebase/main_fw/middleware/Circular_Buffer/Latest/circ_buffer.c \
-	codebase/main_fw/middleware/Common/scr/crc.c \
+	codebase/main_fw/middleware/Common/crc/crc.c \
+	codebase/main_fw/middleware/Common/time/time_app.c \
 	codebase/main_fw/middleware/upload_config_service/upl_cfg_service.c \
 	codebase/main_fw/middleware/async_xmodem-master/xmodem_server.c \
 	codebase/main_fw/application/manager/manager.c \
@@ -59,6 +61,8 @@ C_SOURCES =  \
 	/home/pavel/Projects/LIB/FreeRTOSv202210.01-LTS/FreeRTOS-LTS/FreeRTOS/FreeRTOS-Kernel/portable/GCC/ARM_CM3/port.c \
 	/home/pavel/Projects/LIB/FreeRTOSv202210.01-LTS/FreeRTOS-LTS/FreeRTOS/FreeRTOS-Kernel/portable/MemMang/heap_4.c \
 	/home/pavel/Projects/LIB/FreeRTOSv202210.01-LTS/FreeRTOS-LTS/FreeRTOS/FreeRTOS-Kernel/portable/Common/mpu_wrappers.c \
+	/home/pavel/Projects/LIB/printf-master/printf/printf.c \
+	codebase/main_fw/middleware/debug_print/debug_print.c
 
 C_INCLUDES =  \
 	-Icodebase/main_fw/application \
@@ -71,13 +75,16 @@ C_INCLUDES =  \
 	-Icodebase/main_fw/hardware/CMSIS/CM3/CoreSupport \
 	-Icodebase/main_fw/hardware/mcu_hal/STM32F10x_StdPeriph_Driver/inc \
 	-Icodebase/main_fw/middleware/Circular_Buffer/Latest \
-	-Icodebase/main_fw/middleware/Common/inc \
+	-Icodebase/main_fw/middleware/Common/crc \
+	-Icodebase/main_fw/middleware/Common/time \
 	-Icodebase/main_fw/middleware/upload_config_service \
 	-Icodebase/main_fw/middleware/async_xmodem-master \
 	-Icodebase/main_fw/application/manager/ \
 	-Icodebase/main_fw/middleware/FreeRTOS \
 	-I/home/pavel/Projects/LIB/FreeRTOSv202210.01-LTS/FreeRTOS-LTS/FreeRTOS/FreeRTOS-Kernel/include \
-	-I/home/pavel/Projects/LIB/FreeRTOSv202210.01-LTS/FreeRTOS-LTS/FreeRTOS/FreeRTOS-Kernel/portable/GCC/ARM_CM3
+	-I/home/pavel/Projects/LIB/FreeRTOSv202210.01-LTS/FreeRTOS-LTS/FreeRTOS/FreeRTOS-Kernel/portable/GCC/ARM_CM3 \
+	-I/home/pavel/Projects/LIB/printf-master/printf \
+	-Icodebase/main_fw/middleware/debug_print
 
 # ASM sources
 ASM_SOURCES =  \
@@ -108,7 +115,7 @@ MCU = $(CPU) -mthumb $(FPU) $(FLOAT-ABI)
 # compile gcc flags
 ASFLAGS = $(MCU) $(AS_DEFS) $(AS_INCLUDES) $(OPT) -Wall -fdata-sections -ffunction-sections
 
-CFLAGS += $(MCU) $(C_DEFS) $(C_INCLUDES) $(OPT) -Wall -fdata-sections -ffunction-sections
+CFLAGS += $(STD) $(MCU) $(C_DEFS) $(C_INCLUDES) $(OPT) -Wall -fdata-sections -ffunction-sections
 
 # ifeq ($(DEBUG), 1)
 CFLAGS += -g3 -gdwarf

@@ -31,6 +31,7 @@
 #include "FreeRTOS.h"
 #include "task.h"
 #include "manager.h"
+#include "debug_print.h"
 
 
 
@@ -157,6 +158,12 @@ void vApplicationStackOverflowHook( TaskHandle_t xTask, char *pcTaskName )
 
 }
 
+
+void _putchar(char character)
+{
+    while (RESET == USART_GetFlagStatus(USART3, USART_FLAG_TXE));
+    USART_SendData(USART3, character);
+}
 
 /******************************************************************************
  * END OF SOURCE'S CODE
