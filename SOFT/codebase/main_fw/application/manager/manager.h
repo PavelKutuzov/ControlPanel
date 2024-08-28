@@ -29,8 +29,8 @@ extern "C" {
 /******************************************************************************
  * DEFINES
  ******************************************************************************/
-#define MGMT_TASK_NAME                   "MGMT_task_main"
-#define MGMT_TASK_PRIORITY               (1U)
+#define MGMT_TASK_NAME                   "MGMT_THREAD"
+#define MGMT_TASK_PRIORITY               (2U)
 #define MGMT_TASK_STACK_SIZE             (256U)
 
 
