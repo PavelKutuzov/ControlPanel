@@ -32,6 +32,7 @@
 #include "task.h"
 #include "manager.h"
 #include "debug_print.h"
+#include "cli.h"
 
 
 
@@ -85,6 +86,13 @@ void app_entry_point(void)
                 MGMT_TASK_STACK_SIZE,
                 NULL,
                 MGMT_TASK_PRIORITY,
+                NULL);
+
+    xTaskCreate(CLI_task_main,
+                CLI_TASK_NAME,
+                CLI_THREAD_CFG_STACK_DEPTH,
+                NULL,
+                CLI_THREAD_CFG_PRIORITY,
                 NULL);
 
     /* Start scheduler */

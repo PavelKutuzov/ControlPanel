@@ -271,16 +271,16 @@ STD_RESULT upl_cfg_srvc_process(void)
 }
 
 
-void USART3_IRQHandler(void)
-{
-	uint8_t rx_data = 0U;
+// void USART3_IRQHandler(void)
+// {
+// 	uint8_t rx_data = 0U;
 
-	if (SET == USART_GetFlagStatus(USART3, USART_FLAG_RXNE))
-	{
-		rx_data = (uint8_t)USART_ReceiveData(USART3);
-		CIRCBUF_PutData(&rx_data, &p_circ_buff_hdl);
-	}
-}
+// 	if (SET == USART_GetFlagStatus(USART3, USART_FLAG_RXNE))
+// 	{
+// 		rx_data = (uint8_t)USART_ReceiveData(USART3);
+// 		CIRCBUF_PutData(&rx_data, &p_circ_buff_hdl);
+// 	}
+// }
 
 /******************************************************************************
  * END OF SOURCE'S CODE

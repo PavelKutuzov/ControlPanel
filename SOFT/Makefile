@@ -62,7 +62,9 @@ C_SOURCES =  \
 	/home/pavel/Projects/LIB/FreeRTOSv202210.01-LTS/FreeRTOS-LTS/FreeRTOS/FreeRTOS-Kernel/portable/MemMang/heap_4.c \
 	/home/pavel/Projects/LIB/FreeRTOSv202210.01-LTS/FreeRTOS-LTS/FreeRTOS/FreeRTOS-Kernel/portable/Common/mpu_wrappers.c \
 	/home/pavel/Projects/LIB/printf-master/printf/printf.c \
-	codebase/main_fw/middleware/debug_print/debug_print.c
+	codebase/main_fw/middleware/debug_print/debug_print.c \
+	codebase/main_fw/middleware/CLI/cli.c \
+	codebase/main_fw/middleware/CLI/cli_cmd.c
 
 C_INCLUDES =  \
 	-Icodebase/main_fw/application \
@@ -84,7 +86,8 @@ C_INCLUDES =  \
 	-I/home/pavel/Projects/LIB/FreeRTOSv202210.01-LTS/FreeRTOS-LTS/FreeRTOS/FreeRTOS-Kernel/include \
 	-I/home/pavel/Projects/LIB/FreeRTOSv202210.01-LTS/FreeRTOS-LTS/FreeRTOS/FreeRTOS-Kernel/portable/GCC/ARM_CM3 \
 	-I/home/pavel/Projects/LIB/printf-master/printf \
-	-Icodebase/main_fw/middleware/debug_print
+	-Icodebase/main_fw/middleware/debug_print \
+	-Icodebase/main_fw/middleware/CLI
 
 # ASM sources
 ASM_SOURCES =  \
