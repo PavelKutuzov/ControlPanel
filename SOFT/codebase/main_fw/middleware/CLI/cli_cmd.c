@@ -80,6 +80,7 @@ typedef struct
  * PRIVATE FUNCTION PROTOTYPES
  ******************************************************************************/
 static STD_RESULT CLICMD_version(char* args[], uint8_t num_arg);
+static STD_RESULT CLICMD_help(char* args[], uint8_t num_arg);
 
 
 
@@ -88,7 +89,8 @@ static STD_RESULT CLICMD_version(char* args[], uint8_t num_arg);
  ******************************************************************************/
 
 static CLICMD_cmd_struct_t CLICMD_CmdTable[] = {
-    {"version", "Version firmware", CLICMD_version},
+    {"help",    "Call help",            CLICMD_help},
+    {"version", "Get firmware version", CLICMD_version},
     {0, 0, 0}
 };
 
@@ -97,6 +99,42 @@ static CLICMD_cmd_struct_t CLICMD_CmdTable[] = {
 /******************************************************************************
  * PRIVATE FUNCTIONS
  ******************************************************************************/
+static STD_RESULT CLICMD_help(char* args[], uint8_t num_arg)
+{
+    STD_RESULT retval = RESULT_OK;
+    uint16_t index = 0U;
+
+    // Help aor all commands
+    if (0U == num_arg)
+    {
+        while (CLICMD_CmdTable[index].cmd_name != 0)
+        {
+            printf("%s: ", CLICMD_CmdTable[index].cmd_name);
+            printf("%s\r\n", CLICMD_CmdTable[index].desc);
+            index++;
+        }
+    }
+    // Help for specifed command
+    else if (1U == num_arg)
+    {
+        while (CLICMD_CmdTable[index].cmd_name != 0)
+        {
+            if (0 == strcmp(CLICMD_CmdTable[index].cmd_name, args[0]))
+            {
+                printf("%s: ", CLICMD_CmdTable[index].cmd_name);
+                printf("%s\r\n", CLICMD_CmdTable[index].desc);
+            }
+
+            index++;
+        }
+    }
+    else
+    {
+        printf("Please specify only one command or without parameters fow see help for all commands\r\n");
+    }
+
+    return retval;
+}
 
 static STD_RESULT CLICMD_version(char* args[], uint8_t num_arg)
 {
