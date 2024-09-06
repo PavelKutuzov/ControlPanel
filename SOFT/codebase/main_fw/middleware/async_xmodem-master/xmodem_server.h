@@ -66,6 +66,7 @@ struct xmodem_server {
 	int64_t last_event_time; // When did we last do something interesting?
 	uint32_t block_num; // What block are we up to?
 	uint32_t error_count; // How many errors have we seen?
+	uint8_t counter_promt_sym_c;
 	xmodem_tx_byte tx_byte;
 	void *cb_data;
 };

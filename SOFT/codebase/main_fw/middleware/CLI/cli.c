@@ -117,8 +117,6 @@ typedef enum
 
 static CLI_config_t CLI_Config;
 static CLI_console_state_t CLI_console;
-static STD_RESULT CLI_version(char* args[], uint8_t num_arg);
-
 static CLI_arg_t CLI_arg;
 static stCIRCBUF CLI_circ_buff_hdl;
 static uint8_t CLI_cicr_buffer[CLI_INPUT_CIRC_BUFFER_SIZE_BYTES];
@@ -428,7 +426,10 @@ void CLI_PollService(void)
         if (true == CLI_ParsingArg())
         {
             // Execute command
-            if (RESULT_OK != CLICMD_MatchCMD(CLI_arg.p_cmd, CLI_arg.p_args, CLI_arg.num_arg))
+            if (RESULT_OK != CLICMD_MatchCMD(CLI_arg.p_cmd,
+                                             CLI_arg.p_args,
+                                             CLI_arg.num_arg,
+                                             &CLI_circ_buff_hdl))
             {
                 // TODO
             }
@@ -440,7 +441,6 @@ void CLI_PollService(void)
 
 void CLI_task_main(void *pvParameters)
 {
-
     CLI_Init();
 
     while (true)

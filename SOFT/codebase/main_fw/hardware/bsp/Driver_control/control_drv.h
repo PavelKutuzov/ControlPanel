@@ -70,6 +70,8 @@ typedef __PACKED_STRUCT
 	uint32_t crc32;
 } control_cfg_t;
 
+#define CTRL_CFG_DATA_SIZE										(sizeof(control_cfg_t))
+
 
 
 /******************************************************************************

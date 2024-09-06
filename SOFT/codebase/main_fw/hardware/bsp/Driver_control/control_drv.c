@@ -28,6 +28,8 @@
 #include "stm32f10x_usart.h"
 #include <stdio.h>
 #include <string.h>
+#include "eeprom_emulation.h"
+#include "debug_print.h"
 
 
 
@@ -600,24 +602,23 @@ static void USARTSend(const unsigned char * pucbufferUartTx, uint16_t size)
  */
 STD_RESULT control_init(void)
 {
-	STD_RESULT retval  = RESULT_NOT_OK;
+	STD_RESULT retval  = RESULT_OK;
 	uint32_t cal_crc32 = 0U;
 	uint32_t act_crc32 = 0U;
 
-	// Check CRC32
-	cal_crc32 = crc32((uint8_t*)CONTROL_ADR_STORE_CONFIG, CONTROL_CFG_DATA_SIZE_BYTES, 0U, TRUE, TRUE);
-	act_crc32 = *(uint32_t*)(CONTROL_ADR_STORE_CONFIG + CONTROL_CFG_DATA_SIZE_BYTES);
+    if (RESULT_OK == EMEEP_Load(0,
+                               (uint8_t*)&control_cfg,
+                               CTRL_CFG_DATA_SIZE))
+    {
+        DBG_MSG(DBG_DEBUG, "Configuration applied");
+    }
+    else
+    {
+        DBG_MSG(DBG_ERR, "Error loading configuration, load default configuration");
 
-	if (act_crc32 == cal_crc32)
-	{
-		memcpy((uint8_t*)&control_cfg, (uint8_t*)CONTROL_ADR_STORE_CONFIG, sizeof(control_cfg));
-		retval = RESULT_OK;
-	}
-	else
-	{
-		// Get default configs
+        // Get default configs
 		memcpy((uint8_t*)&control_cfg, (uint8_t*)&control_cfg_default, sizeof(control_cfg));
-	}
+    }
 
 	return retval;
 }

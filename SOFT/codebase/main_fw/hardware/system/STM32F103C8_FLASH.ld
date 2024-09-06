@@ -1,10 +1,10 @@
 /*
 *****************************************************************************
 **
-**  File        : STM32L151XB_FLASH.ld
+**  File        : STM32F103C8_FLASH.ld
 **
-**  Abstract    : Linker script for STM32L151XB Device with
-**                128KByte FLASH, 16KByte RAM
+**  Abstract    : Linker script for STM32F103C8 Device with
+**                64KByte FLASH, 20KByte RAM
 **
 **                Set heap size, stack size and stack location according
 **                to application requirements.
@@ -37,10 +37,13 @@ _estack = 0x20005000;    /* end of RAM */
 _Min_Heap_Size = 0x0;      /* required amount of heap  */
 _Min_Stack_Size = 0x400; /* required amount of stack */
 
+/* Reserve FLASH for EEPROM */
+_eeprom_size = 11K;
+
 /* Specify the memory areas */
 MEMORY
 {
-FLASH (rx)      : ORIGIN = 0x08000000, LENGTH = 64K - 1K /* Reserve last page for control configs */
+FLASH (rx)      : ORIGIN = 0x08000000, LENGTH = 64K - _eeprom_size /* Reserve last page for control configs */
 RAM (xrw)       : ORIGIN = 0x20000000, LENGTH = 20K
 }
 

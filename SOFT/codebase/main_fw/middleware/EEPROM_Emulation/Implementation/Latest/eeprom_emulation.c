@@ -958,24 +958,35 @@ STD_RESULT EMEEP_Store(const uint32_t nTargetAddress,
 								}
 								else
 								{
-									// Sector start address is NOT reached
-									// Start to write memory without sector erasing
-                                    #if (ON == EMEEP_INTERNAL_DIAGNOSTICS)
-                                    EMEEP_diagCounters[nBankNumber].nFlashWriteAttemptCnt ++;
-                                    #endif // #if (ON == EMEEP_INTERNAL_DIAGNOSTICS)
-
-                                    // Set a new current job
-                                    EMEEP_nCurrentJob = EMEEP_JOB_STORE;
                                     FLASH_Status result = FLASH_COMPLETE;
+
                                     FLASH_Unlock();
 
-                                    for (uint32_t i = 0U; i < (EMEEP_banksStaticCfg[EMEEP_nCurrentBankNumber].nRecordSize / 4U); i++)
+                                    if ((EMEEP_banksParams[nBankNumber].nNextRecordAddress + EMEEP_banksStaticCfg[nBankNumber].nRecordDataSize) > nSectorSize)
                                     {
-                                        result = FLASH_ProgramWord(EMEEP_banksParams[EMEEP_nCurrentBankNumber].nNextRecordAddress + (i * 4U),
-                                                                  *(((uint32_t*)&EMEEP_newRecordsContent[EMEEP_nCurrentBankNumber]) + i));
-                                        if (FLASH_COMPLETE != result)
+                                        result == FLASH_ErasePage(EMEEP_banksParams[nBankNumber].nNextRecordAddress + \
+                                                                  EMEEP_banksStaticCfg[nBankNumber].nRecordDataSize);
+                                    }
+
+                                    if (FLASH_COMPLETE == result)
+                                    {
+                                        // Sector start address is NOT reached
+                                        // Start to write memory without sector erasing
+                                        #if (ON == EMEEP_INTERNAL_DIAGNOSTICS)
+                                        EMEEP_diagCounters[nBankNumber].nFlashWriteAttemptCnt ++;
+                                        #endif // #if (ON == EMEEP_INTERNAL_DIAGNOSTICS)
+
+                                        // Set a new current job
+                                        EMEEP_nCurrentJob = EMEEP_JOB_STORE;
+
+                                        for (uint32_t i = 0U; i < (EMEEP_banksStaticCfg[EMEEP_nCurrentBankNumber].nRecordSize / 4U); i++)
                                         {
-                                            break;
+                                            result = FLASH_ProgramWord(EMEEP_banksParams[EMEEP_nCurrentBankNumber].nNextRecordAddress + (i * 4U),
+                                                                    *(((uint32_t*)&EMEEP_newRecordsContent[EMEEP_nCurrentBankNumber]) + i));
+                                            if (FLASH_COMPLETE != result)
+                                            {
+                                                break;
+                                            }
                                         }
                                     }
 
@@ -990,7 +1001,6 @@ STD_RESULT EMEEP_Store(const uint32_t nTargetAddress,
                                         EMEEP_nMemoryStatusMask |= MEM_STATUS_WRITE_ERR_MASK;
                                         nFuncResult = RESULT_NOT_OK;
                                     }
-
 								}
                             }
                             else
@@ -1688,12 +1698,8 @@ static uint32_t EMEEP_GetNumberFieldAddress(const uint32_t nRecordAddress)
 //**************************************************************************************************
 static uint32_t EMEEP_GetNumberFieldValue(const uint32_t nRecordAddress)
 {
-    uint32_t nFieldNumber = 0U;
 
-    nFieldNumber = *(uint32_t*)nRecordAddress;
-
-//    return *(EMEEP_NUMBER_FIELD_TYPE*)EMEEP_GetNumberFieldAddress(nRecordAddress);
-    return nFieldNumber;
+   return *(EMEEP_NUMBER_FIELD_TYPE*)EMEEP_GetNumberFieldAddress(nRecordAddress);
 
 } // end of EMEEP_GetNumberFieldValue()
 

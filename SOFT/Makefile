@@ -48,7 +48,6 @@ C_SOURCES =  \
 	codebase/main_fw/middleware/Circular_Buffer/Latest/circ_buffer.c \
 	codebase/main_fw/middleware/Common/crc/crc.c \
 	codebase/main_fw/middleware/Common/time/time_app.c \
-	codebase/main_fw/middleware/upload_config_service/upl_cfg_service.c \
 	codebase/main_fw/middleware/async_xmodem-master/xmodem_server.c \
 	codebase/main_fw/middleware/EEPROM_Emulation/Implementation/Latest/eeprom_emulation.c \
 	codebase/main_fw/application/manager/manager.c \
@@ -80,7 +79,6 @@ C_INCLUDES =  \
 	-Icodebase/main_fw/middleware/Circular_Buffer/Latest \
 	-Icodebase/main_fw/middleware/Common/crc \
 	-Icodebase/main_fw/middleware/Common/time \
-	-Icodebase/main_fw/middleware/upload_config_service \
 	-Icodebase/main_fw/middleware/async_xmodem-master \
 	-Icodebase/main_fw/application/manager/ \
 	-Icodebase/main_fw/middleware/FreeRTOS \

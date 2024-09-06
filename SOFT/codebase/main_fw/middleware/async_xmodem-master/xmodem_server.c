@@ -18,6 +18,9 @@
 // TODO: Could this be configurable
 #define XMODEM_MAX_ERRORS 10
 
+#define XMODEM_QTY_PROMT_SYM_C				(10)
+
+
 static const char *state_name(xmodem_server_state state) {
 	#define XDMSTAT(a) case XMODEM_STATE_ ##a: return #a
 	switch(state) {
@@ -163,9 +166,19 @@ int xmodem_server_process(struct xmodem_server *xdm, uint8_t *packet, uint32_t *
 	// Initialise our timer
 	if (xdm->last_event_time == 0)
 		xdm->last_event_time = ms_time;
-	if (xdm->state == XMODEM_STATE_START && ms_time - xdm->last_event_time > 500) {
-		xdm->tx_byte(xdm, 'C', xdm->cb_data);
-		xdm->last_event_time = ms_time;
+	if (xdm->state == XMODEM_STATE_START && ms_time - xdm->last_event_time > 500)
+	{
+		if (xdm->counter_promt_sym_c >= XMODEM_QTY_PROMT_SYM_C)
+		{
+			xdm->state = XMODEM_STATE_FAILURE;
+			xdm->counter_promt_sym_c = 0U;
+		}
+		else
+		{
+			xdm->tx_byte(xdm, 'C', xdm->cb_data);
+			xdm->last_event_time = ms_time;
+			xdm->counter_promt_sym_c++;
+		}
 	}
 	if (ms_time - xdm->last_event_time > XMODEM_PACKET_TIMEOUT) {
 		xdm->error_count++;

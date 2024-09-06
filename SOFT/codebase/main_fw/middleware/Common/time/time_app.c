@@ -101,7 +101,7 @@ TIME_struct_t TIME_GetTime(void)
 
 	temp = xTaskGetTickCount();
 
-	result.ms = temp % TIME_MS_IN_SEC;
+	result.ms = temp;
 	temp = temp / configTICK_RATE_HZ;
 	result.general_s = temp;
 	result.days = temp / TIME_SEC_IN_DAY;

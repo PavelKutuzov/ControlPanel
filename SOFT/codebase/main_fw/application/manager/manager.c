@@ -23,7 +23,6 @@
 #include "buttons_drv.h"
 #include "control_drv.h"
 #include "stm32f10x.h"
-#include "upl_cfg_service.h"
 #include "FreeRTOS.h"
 #include "task.h"
 #include "debug_print.h"
@@ -102,16 +101,16 @@ void MGMT_init(void)
     encoder_init();
     buttons_init();
 	control_init();
-	upl_cfg_srvc_init();
 }
 
 
 void MGMT_task_main(void *pvParameters)
 {
+    MGMT_init();
+
     while (true)
     {
         control_poll();
-		upl_cfg_srvc_process();
 
         vTaskDelay(MGMT_TASK_DELAY_MS / portTICK_RATE_MS);
     }

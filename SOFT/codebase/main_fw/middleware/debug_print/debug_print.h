@@ -86,7 +86,7 @@ extern DBG_level_t DBG_current_debug_level;
 // // #endif // !EBOD_FIRMWARE
 
 #define printf_pretty(...) 	{TIME_struct_t times = TIME_GetTime();\
-                             printf("[%s; %u:%02u:%02u:%02u.%u]: ", __PRETTY_FUNCTION__, times.days, times.h, times.m, times.s, times.ms);\
+                             printf("[%s; %u:%02u:%02u:%02u.%u]: ", __PRETTY_FUNCTION__, times.days, times.h, times.m, times.s, times.ms % 1000);\
                              printf(__VA_ARGS__);\
                              printf("\n\r");}
 

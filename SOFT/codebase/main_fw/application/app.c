@@ -27,7 +27,6 @@
 #include "stm32f10x.h"
 #include "string.h"
 #include "circ_buffer.h"
-#include "upl_cfg_service.h"
 #include "FreeRTOS.h"
 #include "task.h"
 #include "manager.h"

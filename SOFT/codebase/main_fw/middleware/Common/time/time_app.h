@@ -46,7 +46,7 @@ typedef struct
 	uint8_t h;
 	uint8_t m;
 	uint8_t s;
-	uint8_t ms;
+	uint64_t ms;
 	uint64_t general_s;
 } TIME_struct_t;
 
