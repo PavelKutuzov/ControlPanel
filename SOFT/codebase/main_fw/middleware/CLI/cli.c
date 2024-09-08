@@ -66,14 +66,14 @@
 #define CLI_ASSCI_PRINT_CHAR_CODE_BEGIN                 (0x20U)
 #define CLI_ASSCI_PRINT_CHAR_CODE_END                   (0x7EU)
 
-#define CLI_PUT_COMBINE_KEY(char_3rd) 5\
-        // do \
-        // { \
-        //     _putchar(CLI_KEY_VALUE_COMBINE_1ST_CHAR); \
-        //     _putchar(CLI_KEY_VALUE_COMBINE_2ND_CHAR); \
-        //     _putchar(char_3rd); \
-        // } \
-        // while (0)
+#define CLI_PUT_COMBINE_KEY(char_3rd) \
+        do \
+        { \
+            _putchar(CLI_KEY_VALUE_COMBINE_1ST_CHAR); \
+            _putchar(CLI_KEY_VALUE_COMBINE_2ND_CHAR); \
+            _putchar(char_3rd); \
+        } \
+        while (0)
 
 
 

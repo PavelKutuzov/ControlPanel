@@ -153,7 +153,18 @@ static const uint32_t clicmd_ctrl_offset[] = {
     offsetof(control_cfg_t, sw7_1_fsm_table[0])
 };
 
-
+static uint8_t clicmd_ctrl_items_szie[] = {
+	SW7_SIZE_FSM_TABLE,
+	SW9_SIZE_FSM_TABLE,
+	SW10_SIZE_FSM_TABLE,
+	SW1_SIZE_FSM_TABLE,
+	SW1_SIZE_FSM_TABLE,
+	SW1_SIZE_FSM_TABLE,
+	SW1_SIZE_FSM_TABLE,
+	SW1_SIZE_FSM_TABLE,
+	SW1_SIZE_FSM_TABLE,
+	SW1_SIZE_FSM_TABLE
+};
 
 /******************************************************************************
  * PRIVATE FUNCTIONS
@@ -302,7 +313,6 @@ static STD_RESULT CLICMD_version(char* args[], uint8_t num_arg)
     else
     {
         printf("Version 0.0.1\r\n");
-        printf("size control_cfg: %d\r\n", sizeof(control_cfg_t));
     }
 
     return retval;
@@ -376,7 +386,7 @@ static STD_RESULT CLICMD_TestEEPROMEmulation(char* args[], uint8_t num_arg)
 #endif
 
 // > cfg set file
-// > cfg ...
+// > cfg set sw7 var 0 cc 10 data 20
 static STD_RESULT CLICMD_ConfigPanel(char* args[], uint8_t num_arg)
 {
     STD_RESULT retval = RESULT_OK;
@@ -399,7 +409,7 @@ static STD_RESULT CLICMD_ConfigPanel(char* args[], uint8_t num_arg)
             }
         }
     }
-    else if (2U == num_arg)
+    else if ((8U == num_arg) || ((2U == num_arg)))
     {
         if (0 == strcmp("set", args[0]))
         {
@@ -411,6 +421,94 @@ static STD_RESULT CLICMD_ConfigPanel(char* args[], uint8_t num_arg)
             }
             else
             {
+                uint8_t var_num = 0U;
+                char* temp;
+                uint8_t cc = 0U;
+                uint8_t data = 0U;
+                bool found_sw = false;
+                uint8_t item_index = 0;
+
+                for (item_index = 0U; clicmd_ctrl_names[item_index] != NULL; item_index++)
+                {
+                    if (0 == strcmp(clicmd_ctrl_names[item_index], args[1]))
+                    {
+                        found_sw = true;
+
+                        if (0 == strcmp("var", args[2]))
+                        {
+                            var_num = (uint8_t)strtoul(args[3], temp, 10);
+
+                            if ((*temp != '\0') && ((clicmd_ctrl_items_szie[item_index] - 1U) >= var_num))
+                            {
+                                printf(CLICMD_INVALID_ARG_ERR);
+                                break;
+                            }
+                            else
+                            {
+                                if (0 == strcmp("cc", args[4]))
+                                {
+                                    cc = (uint8_t)strtoul(args[5], temp, 10);
+
+                                    if (*temp != '\0')
+                                    {
+                                        printf(CLICMD_INVALID_ARG_ERR);
+                                        break;
+                                    }
+                                    else
+                                    {
+                                        if (0 == strcmp("data", args[6]))
+                                        {
+                                            data = (uint8_t)strtoul(args[7], temp, 10);
+
+                                            if (*temp != '\0')
+                                            {
+                                                printf(CLICMD_INVALID_ARG_ERR);
+                                                break;
+                                            }
+                                            else
+                                            {
+                                                table_t* p_item_cfg = NULL;
+
+                                                printf("var%d cc = %d, data = %d\r\n", var_num, cc, data);
+
+                                                // Read configs
+                                                if (RESULT_OK == EMEEP_Load(0,
+                                                                            CLICMD_SharedBuffer,
+                                                                            CTRL_CFG_DATA_SIZE))
+                                                {
+                                                    // Modify configs
+                                                    p_item_cfg = (control_cfg_t*)CLICMD_SharedBuffer + clicmd_ctrl_offset[item_index];
+                                                    p_item_cfg->prm.cc = cc;
+                                                    p_item_cfg->prm.data = data;
+
+                                                    // Calculate crc32
+                                                    // TODO
+
+                                                    // Write to EEPROM
+                                                    if (RESULT_OK == EMEEP_Store(0,
+                                                                                 CLICMD_SharedBuffer,
+                                                                                 CTRL_CFG_DATA_SIZE))
+                                                    {
+                                                        printf("Configuration updated\r\n");
+                                                        control_init();
+                                                    }
+                                                    else
+                                                    {
+                                                        printf("Error store config\r\n");
+                                                    }
+                                                }
+                                                else
+                                                {
+                                                    printf("Error load config\r\n");
+                                                }
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
                 //TODO
             }
         }

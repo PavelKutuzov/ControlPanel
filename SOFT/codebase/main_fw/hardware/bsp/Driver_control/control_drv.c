@@ -603,8 +603,6 @@ static void USARTSend(const unsigned char * pucbufferUartTx, uint16_t size)
 STD_RESULT control_init(void)
 {
 	STD_RESULT retval  = RESULT_OK;
-	uint32_t cal_crc32 = 0U;
-	uint32_t act_crc32 = 0U;
 
     if (RESULT_OK == EMEEP_Load(0,
                                (uint8_t*)&control_cfg,
