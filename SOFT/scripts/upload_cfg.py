@@ -77,7 +77,6 @@ def upload():
 		len_payload = len(payload) - 4
 		print(f'Len payload: {len_payload}')
 		f_out.seek(0)
-		f_out.write(len_payload.to_bytes(2, 'big'))
 		f_out.write(payload)
 		f_out.seek(0)
 		print(modem.send(f_out))

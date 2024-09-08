@@ -27,6 +27,8 @@ extern "C"
 #include <stdbool.h>
 #include "control_drv_cfg.h"
 #include "stm32f10x.h"
+#include <general_types.h>
+#include <general_macros.h>
 
 
 
@@ -39,6 +41,12 @@ extern "C"
 #define SW1_SIZE_FSM_TABLE      (24U)
 #define CONTROL_ADR_STORE_CONFIG 			(0x08007C00UL)
 
+#define CONTROL_SW11_POS_QTY				(3U)
+#define CONTROL_SW8_POS_QTY		   			(2U)
+#define CONTROL_SW7_BUTTON_POS_QTY		    (2U)
+#define CONTROL_BUTTON_A_POS_QTY		    (2U)
+#define CONTROL_BUTTON_B_POS_QTY		    (2U)
+#define CONTROL_ROTATION_QTY    		    (2U)
 
 
 /******************************************************************************
@@ -81,7 +89,11 @@ typedef __PACKED_STRUCT
 /******************************************************************************
  * PUBLIC FUNCTION PROTOTYPES
  ******************************************************************************/
+STD_RESULT control_init(void);
 void control_poll(void);
+void control_GetCfg(const control_cfg_t* p_cfg);
+
+
 
 /******************************************************************************
  * END OF HEADER'S CODE

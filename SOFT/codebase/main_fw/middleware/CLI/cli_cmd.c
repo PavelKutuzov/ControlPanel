@@ -102,6 +102,14 @@ static STD_RESULT CLICMD_TestEEPROMEmulation(char* args[], uint8_t num_arg);
 #endif
 static STD_RESULT CLICMD_ConfigPanel(char* args[], uint8_t num_arg);
 static STD_RESULT CLICMD_UplConfigProcess(void);
+static void CLICMD_PrintConfigEncoder(const table_t* const p_item,
+                                      const char* const p_name_item);
+static void CLICMD_PrintConfigButton(const table_t* const p_item,
+                                     const char* const p_name_item);
+static void CLICMD_UplConfigServiceTXByte(struct xmodem_server *xdm,
+                                          uint8_t byte,
+                                          void *cb_data);
+static STD_RESULT CLICMD_UplCfgInit(void);
 
 
 
@@ -122,12 +130,28 @@ static CLICMD_cmd_struct_t CLICMD_CmdTable[] = {
 static stCIRCBUF* CLICMD_pInputbuf;
 static struct xmodem_server upl_cfg_srvc_xdm;
 static uint8_t upl_cfg_srvc_xmodem_resp[XMODEM_MAX_PACKET_SIZE];
-
 static uint8_t CLICMD_SharedBuffer[CLICMD_SHARED_BUFFER_SIZE];
-static void CLICMD_UplConfigServiceTXByte(struct xmodem_server *xdm,
-                                          uint8_t byte,
-                                          void *cb_data);
-static STD_RESULT CLICMD_UplCfgInit(void);
+
+static char* clicmd_rotation[] = {"Right", "Left"};
+static char* clicmd_sw8_pos[] = {"SW8_pos1", "SW8_pos2"};
+static char* clicmd_sw11_pos[] = {"SW11_pos1", "SW11_pos2", "SW11_pos3"};
+static char* clicmd_butA_pos[] = {"button_A_OFF", "button_A_ON"};
+static char* clicmd_butB_pos[] = {"button_B_OFF", "button_B_ON"};
+static uint8_t* p_cfg;
+extern control_cfg_t control_cfg;
+static char* clicmd_ctrl_names[] = {"sw7", "sw9", "sw10", "sw1", "sw2", "sw3", "sw4", "sw5", "sw6", "sw7_1", NULL};
+static const uint32_t clicmd_ctrl_offset[] = {
+    offsetof(control_cfg_t, sw7_fsm_table[0]),
+    offsetof(control_cfg_t, sw9_fsm_table[0]),
+    offsetof(control_cfg_t, sw10_fsm_table[0]),
+    offsetof(control_cfg_t, sw1_fsm_table[0]),
+    offsetof(control_cfg_t, sw2_fsm_table[0]),
+    offsetof(control_cfg_t, sw3_fsm_table[0]),
+    offsetof(control_cfg_t, sw4_fsm_table[0]),
+    offsetof(control_cfg_t, sw5_fsm_table[0]),
+    offsetof(control_cfg_t, sw6_fsm_table[0]),
+    offsetof(control_cfg_t, sw7_1_fsm_table[0])
+};
 
 
 
@@ -181,6 +205,11 @@ static STD_RESULT CLICMD_UplConfigProcess(void)
                 memcpy(&CLICMD_SharedBuffer[qty_store_bytes], upl_cfg_srvc_xdm.packet_data, rx_data_len);
                 qty_store_bytes += rx_data_len;
             }
+            else
+            {
+                memcpy(&CLICMD_SharedBuffer[qty_store_bytes], upl_cfg_srvc_xdm.packet_data, sizeof(CLICMD_SharedBuffer) - qty_store_bytes);
+                qty_store_bytes += rx_data_len;
+            }
 
             // TODO
             //handle_incoming_packet(upl_cfg_srvc_xmodem_resp, rx_data_len, block_nr);
@@ -196,28 +225,20 @@ static STD_RESULT CLICMD_UplConfigProcess(void)
     }
     else if (xmodem_server_get_state(&upl_cfg_srvc_xdm) == XMODEM_STATE_SUCCESSFUL)
     {
-        uint16_t len_payload = 0U;
+        // Check CRC
+        // TODO
 
-        len_payload = CLICMD_SharedBuffer[0U] << 8U;
-        len_payload |= CLICMD_SharedBuffer[1U];
-
-        if (len_payload == (CTRL_CFG_DATA_SIZE - 4U))
+        // Write to EEPROM
+        if (RESULT_OK == EMEEP_Store(0,
+                                     (uint8_t*)&CLICMD_SharedBuffer[0U],
+                                     CTRL_CFG_DATA_SIZE))
         {
-            // Check CRC
-            // TODO
-
-            // Write to EEPROM
-            if (RESULT_OK == EMEEP_Store(0,
-                                         (uint8_t*)&CLICMD_SharedBuffer[2U],
-                                         CTRL_CFG_DATA_SIZE))
-            {
-                control_init();
-                printf("Configuration updated\r\n");
-            }
-            else
-            {
-                printf("FAIL, configuration NOT updated\r\n");
-            }
+            control_init();
+            printf("Configuration updated\r\n");
+        }
+        else
+        {
+            printf("FAIL, configuration NOT updated\r\n");
         }
 
         memset(CLICMD_SharedBuffer, 0, sizeof(CLICMD_SharedBuffer));
@@ -360,7 +381,25 @@ static STD_RESULT CLICMD_ConfigPanel(char* args[], uint8_t num_arg)
 {
     STD_RESULT retval = RESULT_OK;
 
-    if (num_arg != 0U)
+    if (0U == num_arg)
+    {
+        p_cfg = (uint8_t*)&control_cfg;
+
+        for (uint8_t i = 0U; clicmd_ctrl_names[i] != NULL; i++)
+        {
+            p_cfg = (uint8_t*)&control_cfg + clicmd_ctrl_offset[i];
+
+            if ((0 == strcmp("sw7", clicmd_ctrl_names[i])) || (0 == strcmp("sw9", clicmd_ctrl_names[i])) || (0 == strcmp("sw10", clicmd_ctrl_names[i])))
+            {
+                CLICMD_PrintConfigEncoder((table_t*)p_cfg, clicmd_ctrl_names[i]);
+            }
+            else
+            {
+                CLICMD_PrintConfigButton((table_t*)p_cfg, clicmd_ctrl_names[i]);
+            }
+        }
+    }
+    else if (2U == num_arg)
     {
         if (0 == strcmp("set", args[0]))
         {
@@ -375,17 +414,126 @@ static STD_RESULT CLICMD_ConfigPanel(char* args[], uint8_t num_arg)
                 //TODO
             }
         }
+        else if (0 == strcmp("get", args[0]))
+        {
+            for (uint8_t i = 0U; clicmd_ctrl_names[i] != NULL; i++)
+            {
+                if (0 == strcmp(clicmd_ctrl_names[i], args[1]))
+                {
+                    p_cfg = (uint8_t*)&control_cfg + clicmd_ctrl_offset[i];
+
+                    if ((0 == strcmp("sw7", clicmd_ctrl_names[i])) || (0 == strcmp("sw9", clicmd_ctrl_names[i])) || (0 == strcmp("sw10", clicmd_ctrl_names[i])))
+                    {
+                        CLICMD_PrintConfigEncoder((table_t*)p_cfg, clicmd_ctrl_names[i]);
+                    }
+                    else
+                    {
+                        CLICMD_PrintConfigButton((table_t*)p_cfg, clicmd_ctrl_names[i]);
+                    }
+                }
+            }
+        }
+        else
+        {
+            //TODO
+        }
     }
     else
     {
-        // TODO
-        // print all config
+        //TODO
     }
-
 
     return retval;
 }
 
+static void CLICMD_PrintConfigEncoder(const table_t* const p_item,
+                                      const char* const p_name_item)
+{
+    uint16_t ch = 0U;
+
+    if (NULL != p_cfg)
+    {
+        printf(" _____________________________________________________________________________________________ \r\n");
+
+        for (uint8_t i_sw11 = 0U; i_sw11 < CONTROL_SW11_POS_QTY; i_sw11++)
+        {
+            for (uint8_t i_butB = 0U; i_butB < CONTROL_BUTTON_B_POS_QTY; i_butB++)
+            {
+                for (uint8_t i_butA = 0U; i_butA < CONTROL_BUTTON_A_POS_QTY; i_butA++)
+                {
+                    for (uint8_t i_sw8 = 0U; i_sw8 < CONTROL_SW8_POS_QTY; i_sw8++)
+                    {
+                        for (uint8_t i_rot = 0U; i_rot < CONTROL_ROTATION_QTY; i_rot++)
+                        {
+                            printf("|            |          |            |                                                        |\r\n");
+
+
+                            printf("| %4s_VAR%02d | CC = %03d | DATA = %03d | %5s  %s  %s  %12s  %12s |\r\n", p_name_item,
+                                                                                                  ch,
+                                                                                                  p_item[ch].prm.cc,
+                                                                                                  p_item[ch].prm.data,
+                                                                                                  clicmd_rotation[i_rot],
+                                                                                                  clicmd_sw11_pos[i_sw11],
+                                                                                                  clicmd_sw8_pos[i_sw8],
+                                                                                                  clicmd_butB_pos[i_butB],
+                                                                                                  clicmd_butA_pos[i_butA]);
+                            // printf("|       |         |           |                                                      |\r\n");
+
+                            printf("|____________|__________|____________|________________________________________________________|\r\n");
+                            ch++;
+                        }
+                    }
+
+                }
+            }
+        }
+    }
+    else
+    {
+        //TODO
+    }
+}
+
+static void CLICMD_PrintConfigButton(const table_t* const p_item,
+                                     const char* const p_name_item)
+{
+    uint16_t ch = 0U;
+
+    if (NULL != p_cfg)
+    {
+        printf(" ______________________________________________________________________________________________ \r\n");
+
+        for (uint8_t i_sw11 = 0U; i_sw11 < CONTROL_SW11_POS_QTY; i_sw11++)
+        {
+            for (uint8_t i_sw8 = 0U; i_sw8 < CONTROL_SW8_POS_QTY; i_sw8++)
+            {
+                for (uint8_t i_butB = 0U; i_butB < CONTROL_BUTTON_B_POS_QTY; i_butB++)
+                {
+                    for (uint8_t i_butA = 0U; i_butA < CONTROL_BUTTON_A_POS_QTY; i_butA++)
+                    {
+                        printf("|             |          |            |                                                        |\r\n");
+
+
+                        printf("| %5s_VAR%02d | CC = %03d | DATA = %03d | %s  %s  %12s  %12s        |\r\n", p_name_item,
+                                                                                                            ch,
+                                                                                                            p_item[ch].prm.cc,
+                                                                                                            p_item[ch].prm.data,
+                                                                                                            clicmd_sw11_pos[i_sw11],
+                                                                                                            clicmd_sw8_pos[i_sw8],
+                                                                                                            clicmd_butB_pos[i_butB],
+                                                                                                            clicmd_butA_pos[i_butA]);
+                        printf("|_____________|__________|____________|________________________________________________________|\r\n");
+                        ch++;
+                    }
+                }
+            }
+        }
+    }
+    else
+    {
+        //TODO
+    }
+}
 
 /******************************************************************************
  * PUBLIC FUNCTIONS

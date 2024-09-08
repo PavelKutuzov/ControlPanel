@@ -135,7 +135,7 @@ static uint8_t         n_cnt_trig_schmitt_sw6    = 0;
 static uint8_t         n_cnt_trig_schmitt_sw12   = 0;
 static uint8_t         n_cnt_trig_schmitt_sw13   = 0;
 
-static control_cfg_t control_cfg;
+control_cfg_t control_cfg;
 
 
 
@@ -709,6 +709,13 @@ void control_poll(void)
         DoNothing();
     }
 }
+
+void control_GetCfg(const control_cfg_t* p_cfg)
+{
+    p_cfg = &control_cfg;
+}
+
+
 
 /******************************************************************************
  * END OF SOURCE'S CODE
