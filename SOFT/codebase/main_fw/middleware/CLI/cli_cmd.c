@@ -40,6 +40,8 @@
 #define CLICMD_UNKNOWN_CMD                                     "Unknown command"
 #define CLICMD_UNKNOWN_ERR                                     "Unknown error"
 #define CLICMD_INVALID_ARG_ERR                                 "Invalid arguments"
+#define CLICMD_INVALID_ARG_ERR_SEE_HELP                        "Invalid arguments, see help"
+
 
 #define CLICMD_TEST_EEPROM_ITERATION_QTY                        (1000U)
 #define CLICMD_CONFIG_FRAME_SIZE                                sizeof(control_cfg_t)
@@ -123,7 +125,7 @@ static CLICMD_cmd_struct_t CLICMD_CmdTable[] = {
 #if CLI_CMD_TEST_EEPROM
     {"test_eeprom", "Test eeprom emulation", CLICMD_TestEEPROMEmulation},
 #endif
-    {"cfg",         "Config panel",          CLICMD_ConfigPanel},
+    {"cfg",         "Config panel: <set | get> <swID> ",          CLICMD_ConfigPanel},
     {0, 0, 0}
 };
 
@@ -221,16 +223,11 @@ static STD_RESULT CLICMD_UplConfigProcess(void)
                 memcpy(&CLICMD_SharedBuffer[qty_store_bytes], upl_cfg_srvc_xdm.packet_data, sizeof(CLICMD_SharedBuffer) - qty_store_bytes);
                 qty_store_bytes += rx_data_len;
             }
-
-            // TODO
-            //handle_incoming_packet(upl_cfg_srvc_xmodem_resp, rx_data_len, block_nr);
         }
     }
 
     if (xmodem_server_get_state(&upl_cfg_srvc_xdm) == XMODEM_STATE_FAILURE)
     {
-        // TODO
-        //handle_transfer_failure();
         printf("\r\nFAIL, configuration NOT updated because prompt timeout");
         xmodem_server_init(&upl_cfg_srvc_xdm, CLICMD_UplConfigServiceTXByte, NULL);
     }
@@ -390,6 +387,7 @@ static STD_RESULT CLICMD_TestEEPROMEmulation(char* args[], uint8_t num_arg)
 static STD_RESULT CLICMD_ConfigPanel(char* args[], uint8_t num_arg)
 {
     STD_RESULT retval = RESULT_OK;
+    bool found_sw = false;
 
     if (0U == num_arg)
     {
@@ -425,7 +423,6 @@ static STD_RESULT CLICMD_ConfigPanel(char* args[], uint8_t num_arg)
                 char* temp;
                 uint8_t cc = 0U;
                 uint8_t data = 0U;
-                bool found_sw = false;
                 uint8_t item_index = 0;
 
                 for (item_index = 0U; clicmd_ctrl_names[item_index] != NULL; item_index++)
@@ -477,9 +474,9 @@ static STD_RESULT CLICMD_ConfigPanel(char* args[], uint8_t num_arg)
                                                                             CTRL_CFG_DATA_SIZE))
                                                 {
                                                     // Modify configs
-                                                    p_item_cfg = (control_cfg_t*)CLICMD_SharedBuffer + clicmd_ctrl_offset[item_index];
-                                                    p_item_cfg->prm.cc = cc;
-                                                    p_item_cfg->prm.data = data;
+                                                    p_item_cfg = (table_t*)(CLICMD_SharedBuffer + clicmd_ctrl_offset[item_index]);
+                                                    p_item_cfg[var_num].prm.cc = cc;
+                                                    p_item_cfg[var_num].prm.data = data;
 
                                                     // Calculate crc32
                                                     // TODO
@@ -509,7 +506,11 @@ static STD_RESULT CLICMD_ConfigPanel(char* args[], uint8_t num_arg)
                         }
                     }
                 }
-                //TODO
+
+                if (false == found_sw)
+                {
+                    printf("Unknown sw");
+                }
             }
         }
         else if (0 == strcmp("get", args[0]))
@@ -518,6 +519,8 @@ static STD_RESULT CLICMD_ConfigPanel(char* args[], uint8_t num_arg)
             {
                 if (0 == strcmp(clicmd_ctrl_names[i], args[1]))
                 {
+                    found_sw = true;
+
                     p_cfg = (uint8_t*)&control_cfg + clicmd_ctrl_offset[i];
 
                     if ((0 == strcmp("sw7", clicmd_ctrl_names[i])) || (0 == strcmp("sw9", clicmd_ctrl_names[i])) || (0 == strcmp("sw10", clicmd_ctrl_names[i])))
@@ -530,15 +533,20 @@ static STD_RESULT CLICMD_ConfigPanel(char* args[], uint8_t num_arg)
                     }
                 }
             }
+
+            if (false == found_sw)
+            {
+                printf("Unknown sw");
+            }
         }
         else
         {
-            //TODO
+            printf(CLICMD_INVALID_ARG_ERR_SEE_HELP);
         }
     }
     else
     {
-        //TODO
+        printf(CLICMD_INVALID_ARG_ERR_SEE_HELP);
     }
 
     return retval;

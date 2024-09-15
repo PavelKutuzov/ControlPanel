@@ -43,6 +43,7 @@
 
 #define CLI_CMD_INPUT_BUFFER_SIZE                           CLI_QTY_INPUT_SYMBOL_MAX
 #define CLI_CMD_MAX_ARG                                     (32U)
+#define CLI_DEPTH_QUEUE                                     (3U)
 
 // ESC sequences
 #define CLI_ESC_SEQUENCE_CR                                 '\r'
@@ -74,6 +75,19 @@
             _putchar(char_3rd); \
         } \
         while (0)
+
+#define CLI_CLEAR_CHAR(count) \
+    do \
+    { \
+        while ((count) > 0) \
+        { \
+            _putchar('\b');	\
+		    _putchar(' ');  \
+		    _putchar('\b'); \
+                       \
+            (count)--; \
+        } \
+    } while(0)
 
 
 
@@ -109,6 +123,14 @@ typedef enum
     CLI_WAIT_KEY_VALUE_COMBINE_3ST_CHAR = 2U,
 } CLI_combine_key_fsm_t;
 
+typedef struct
+{
+    char* p_buffer[CLI_DEPTH_QUEUE];
+    uint8_t push_pos;
+    uint8_t pop_pos;
+    uint8_t last_dir;
+    bool isFetchCmd;
+} CLI_queue_last_cmd_t;
 
 
 /******************************************************************************
@@ -121,6 +143,8 @@ static CLI_arg_t CLI_arg;
 static stCIRCBUF CLI_circ_buff_hdl;
 static uint8_t CLI_cicr_buffer[CLI_INPUT_CIRC_BUFFER_SIZE_BYTES];
 static CLI_combine_key_fsm_t CLI_rxchar_fsm_state = CLI_WAIT_KEY_VALUE_IDLE;
+static CLI_buffer_queue_last_cmd[CLI_DEPTH_QUEUE][CLI_QTY_INPUT_SYMBOL_MAX];
+static CLI_queue_last_cmd_t CLI_queue_last_cmd;
 
 
 
@@ -153,6 +177,7 @@ static CLI_combine_key_fsm_t CLI_rxchar_fsm_state = CLI_WAIT_KEY_VALUE_IDLE;
  ******************************************************************************/
 static bool CLI_GetInputString(void);
 static bool CLI_ParsingArg(void);
+static void CLI_FetchLastCMD(const uint8_t direction);
 
 
 
@@ -255,12 +280,34 @@ static bool CLI_GetInputString(void)
                                     CLI_console.buf[CLI_console.buf_pos] = '\0';
                                     CLI_console.isStringEnter = true;
                                     printf("\r\n");
+
+                                    if (false == CLI_queue_last_cmd.isFetchCmd)
+                                    {
+                                        // Store cmd string
+
+                                        if (CLI_queue_last_cmd.push_pos < (CLI_DEPTH_QUEUE - 1U))
+                                        {
+                                            CLI_queue_last_cmd.push_pos++;
+                                        }
+                                        else
+                                        {
+                                            CLI_queue_last_cmd.push_pos = 0U;
+                                        }
+
+                                        memcpy(CLI_queue_last_cmd.p_buffer[CLI_queue_last_cmd.push_pos], CLI_console.buf, CLI_console.buf_pos);
+                                    }
+                                    else
+                                    {
+                                        CLI_queue_last_cmd.isFetchCmd = false;
+                                    }
+
+                                    CLI_queue_last_cmd.pop_pos = CLI_queue_last_cmd.push_pos;
+
                                     result = true;
                                 }
                                 // ASCII code beyond 32-126 is controlled char
                                 else if ((ch >= CLI_ASSCI_PRINT_CHAR_CODE_BEGIN) || (ch <= CLI_ASSCI_PRINT_CHAR_CODE_END))
                                 {
-
                                     _putchar(ch);
                                     index = CLI_console.cursor_pos;
 
@@ -303,8 +350,15 @@ static bool CLI_GetInputString(void)
                         break;
 
                     case CLI_WAIT_KEY_VALUE_COMBINE_3ST_CHAR:
-
-                        if (CLI_KEY_VALUE_COMBINE_LEFT == ch)
+                        if (CLI_KEY_VALUE_COMBINE_UP == ch)
+                        {
+                            CLI_FetchLastCMD(CLI_KEY_VALUE_COMBINE_UP);
+                        }
+                        else if (CLI_KEY_VALUE_COMBINE_DOWN == ch)
+                        {
+                            CLI_FetchLastCMD(CLI_KEY_VALUE_COMBINE_DOWN);
+                        }
+                        else if (CLI_KEY_VALUE_COMBINE_LEFT == ch)
                         {
                             if (CLI_console.cursor_pos > 0U)
                             {
@@ -315,7 +369,7 @@ static bool CLI_GetInputString(void)
                                 CLI_console.cursor_pos--;
                             }
                         }
-                        if (CLI_KEY_VALUE_COMBINE_RIGHT == ch)
+                        else if (CLI_KEY_VALUE_COMBINE_RIGHT == ch)
                         {
                             if (CLI_console.cursor_pos < CLI_console.buf_pos)
                             {
@@ -398,7 +452,69 @@ static bool CLI_ParsingArg(void)
     return retval;
 }
 
+static void CLI_FetchLastCMD(const uint8_t direction)
+{
+    char* p_buf = NULL;
 
+    if (CLI_queue_last_cmd.last_dir != direction)
+    {
+        if (CLI_KEY_VALUE_COMBINE_UP == direction)
+        {
+            CLI_queue_last_cmd.pop_pos = CLI_queue_last_cmd.pop_pos > 0 ? CLI_queue_last_cmd.pop_pos - 1 : (CLI_DEPTH_QUEUE - 1U);
+            CLI_queue_last_cmd.pop_pos = CLI_queue_last_cmd.pop_pos > 0 ? CLI_queue_last_cmd.pop_pos - 1 : (CLI_DEPTH_QUEUE - 1U);
+        }
+        else if (CLI_KEY_VALUE_COMBINE_DOWN == direction)
+        {
+            CLI_queue_last_cmd.pop_pos = CLI_queue_last_cmd.pop_pos < (CLI_DEPTH_QUEUE - 1U) ? CLI_queue_last_cmd.pop_pos + 1 : 0;
+            CLI_queue_last_cmd.pop_pos = CLI_queue_last_cmd.pop_pos < (CLI_DEPTH_QUEUE - 1U) ? CLI_queue_last_cmd.pop_pos + 1 : 0;
+
+        }
+    }
+
+    p_buf = CLI_queue_last_cmd.p_buffer[CLI_queue_last_cmd.pop_pos];
+
+    if (CLI_KEY_VALUE_COMBINE_UP == direction)
+    {
+        CLI_queue_last_cmd.pop_pos = CLI_queue_last_cmd.pop_pos > 0 ? CLI_queue_last_cmd.pop_pos - 1 : (CLI_DEPTH_QUEUE - 1U);
+        CLI_queue_last_cmd.last_dir = CLI_KEY_VALUE_COMBINE_UP;
+    }
+    else if (CLI_KEY_VALUE_COMBINE_DOWN == direction)
+    {
+        CLI_queue_last_cmd.pop_pos = CLI_queue_last_cmd.pop_pos < (CLI_DEPTH_QUEUE - 1U) ? CLI_queue_last_cmd.pop_pos + 1 : 0;
+        CLI_queue_last_cmd.last_dir = CLI_KEY_VALUE_COMBINE_DOWN;
+    }
+    else
+    {
+        // Do nothing
+    }
+
+    for (uint16_t i = 0; i < CLI_QTY_INPUT_SYMBOL_MAX; i++)
+    {
+        if (('\0' == p_buf[i]) && (0 == i))
+        {
+            break;
+        }
+        else if ('\0' == p_buf[i])
+        {
+            CLI_CLEAR_CHAR(CLI_console.cursor_pos);
+            memcpy(CLI_console.buf, p_buf, i + 1U);
+
+            for (uint16_t j = 0; j < i; j++)
+            {
+                _putchar(p_buf[j]);
+            }
+
+            CLI_console.cursor_pos = i;
+            CLI_console.buf_pos = i;
+            CLI_queue_last_cmd.isFetchCmd = true;
+            break;
+        }
+        else
+        {
+            // Do nothing
+        }
+    }
+}
 
 /******************************************************************************
  * PUBLIC FUNCTIONS
@@ -413,6 +529,16 @@ void CLI_Init(void)
 	    CIRCBUF_Init(&CLI_circ_buff_hdl, CLI_cicr_buffer, CLI_INPUT_CIRC_BUFFER_SIZE_BYTES);
         printf("\r\n%s", CLI_PROMT_STRING);
         CLI_Config.b_echo_en = true;
+
+        for (uint8_t i = 0; i < CLI_DEPTH_QUEUE; i++)
+        {
+            CLI_queue_last_cmd.p_buffer[i] = CLI_buffer_queue_last_cmd[i];
+            memset(CLI_queue_last_cmd.p_buffer[i], 0U, CLI_QTY_INPUT_SYMBOL_MAX);
+        }
+
+        CLI_queue_last_cmd.isFetchCmd = false;
+        CLI_queue_last_cmd.pop_pos = 0;
+        CLI_queue_last_cmd.push_pos = 0;
         CLI_Config.b_initialized = true;
     }
 }
