@@ -46,7 +46,7 @@
 #define CLICMD_TEST_EEPROM_ITERATION_QTY                        (1000U)
 #define CLICMD_CONFIG_FRAME_SIZE                                sizeof(control_cfg_t)
 
-// #define CLI_CMD_TEST_EEPROM
+#define CLI_CMD_TEST_EEPROM                                     (false)
 
 /******************************************************************************
  * PRIVATE TYPES
@@ -99,7 +99,7 @@ typedef union
  ******************************************************************************/
 static STD_RESULT CLICMD_version(char* args[], uint8_t num_arg);
 static STD_RESULT CLICMD_help(char* args[], uint8_t num_arg);
-#if CLI_CMD_TEST_EEPROM
+#if (true == CLI_CMD_TEST_EEPROM)
 static STD_RESULT CLICMD_TestEEPROMEmulation(char* args[], uint8_t num_arg);
 #endif
 static STD_RESULT CLICMD_ConfigPanel(char* args[], uint8_t num_arg);
@@ -122,7 +122,7 @@ static STD_RESULT CLICMD_UplCfgInit(void);
 static CLICMD_cmd_struct_t CLICMD_CmdTable[] = {
     {"help",    "Call help",                 CLICMD_help},
     {"version", "Get firmware version",      CLICMD_version},
-#if CLI_CMD_TEST_EEPROM
+#if (true == CLI_CMD_TEST_EEPROM)
     {"test_eeprom", "Test eeprom emulation", CLICMD_TestEEPROMEmulation},
 #endif
     {"cfg",         "Config panel: <set | get> <swID> ",          CLICMD_ConfigPanel},
@@ -176,6 +176,8 @@ static void CLICMD_UplConfigServiceTXByte(struct xmodem_server *xdm,
                                           void *cb_data)
 {
     _putchar(byte);
+    (void)cb_data;
+    (void) xdm;
 }
 
 static STD_RESULT CLICMD_UplCfgInit(void)
@@ -196,7 +198,7 @@ static STD_RESULT CLICMD_UplConfigProcess(void)
     while (false == xmodem_server_is_done(&upl_cfg_srvc_xdm))
     {
         uint32_t block_nr = 0U;
-        int rx_data_len   = 0;
+        uint32_t rx_data_len = 0;
         uint8_t rx_byte   = 0U;
 
         if (0 != CIRCBUF_GetNumberOfItems(CLICMD_pInputbuf))
@@ -433,7 +435,7 @@ static STD_RESULT CLICMD_ConfigPanel(char* args[], uint8_t num_arg)
 
                         if (0 == strcmp("var", args[2]))
                         {
-                            var_num = (uint8_t)strtoul(args[3], temp, 10);
+                            var_num = (uint8_t)strtoul(args[3], &temp, 10);
 
                             if ((*temp != '\0') && ((clicmd_ctrl_items_szie[item_index] - 1U) >= var_num))
                             {
@@ -444,7 +446,7 @@ static STD_RESULT CLICMD_ConfigPanel(char* args[], uint8_t num_arg)
                             {
                                 if (0 == strcmp("cc", args[4]))
                                 {
-                                    cc = (uint8_t)strtoul(args[5], temp, 10);
+                                    cc = (uint8_t)strtoul(args[5], &temp, 10);
 
                                     if (*temp != '\0')
                                     {
@@ -455,7 +457,7 @@ static STD_RESULT CLICMD_ConfigPanel(char* args[], uint8_t num_arg)
                                     {
                                         if (0 == strcmp("data", args[6]))
                                         {
-                                            data = (uint8_t)strtoul(args[7], temp, 10);
+                                            data = (uint8_t)strtoul(args[7], &temp, 10);
 
                                             if (*temp != '\0')
                                             {

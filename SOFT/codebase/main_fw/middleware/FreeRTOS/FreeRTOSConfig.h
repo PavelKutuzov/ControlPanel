@@ -82,7 +82,7 @@
 /* Ensure stdint is only used by the compiler, and not the assembler. */
 #if defined(__ICCARM__) || defined(__CC_ARM) || defined(__GNUC__)
  #include <stdint.h>
- extern uint32_t SystemCoreClock;
+ #include "system_stm32f10x.h"
 #endif
 
 #define configUSE_PREEMPTION                    1

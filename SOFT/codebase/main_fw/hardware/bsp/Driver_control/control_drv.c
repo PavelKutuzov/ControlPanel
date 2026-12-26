@@ -165,11 +165,8 @@ static STD_RESULT update_sw_buttons_input_prm(uint8_t sw_but_ch, sw1_input_prm_t
 static STD_RESULT update_sw7_input_prm(void);
 static STD_RESULT update_sw9_input_prm(void);
 static STD_RESULT update_sw10_input_prm(void);
-
 static STD_RESULT get_toggle_sw11_pos(toggle_pos_t * toggle_pos);
 static STD_RESULT get_toggle_sw8_pos(toggle_pos_t * toggle_pos);
-
-static toggle_pos_t get_toggle_two_pos(void);
 static void USARTSend(const unsigned char * pucbufferUartTx, uint16_t size);
 
 /******************************************************************************
@@ -711,6 +708,7 @@ void control_poll(void)
 void control_GetCfg(const control_cfg_t* p_cfg)
 {
     p_cfg = &control_cfg;
+    (void) p_cfg;
 }
 
 

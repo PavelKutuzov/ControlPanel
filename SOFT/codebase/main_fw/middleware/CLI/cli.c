@@ -143,7 +143,7 @@ static CLI_arg_t CLI_arg;
 static stCIRCBUF CLI_circ_buff_hdl;
 static uint8_t CLI_cicr_buffer[CLI_INPUT_CIRC_BUFFER_SIZE_BYTES];
 static CLI_combine_key_fsm_t CLI_rxchar_fsm_state = CLI_WAIT_KEY_VALUE_IDLE;
-static CLI_buffer_queue_last_cmd[CLI_DEPTH_QUEUE][CLI_QTY_INPUT_SYMBOL_MAX];
+static char CLI_buffer_queue_last_cmd[CLI_DEPTH_QUEUE][CLI_QTY_INPUT_SYMBOL_MAX];
 static CLI_queue_last_cmd_t CLI_queue_last_cmd;
 
 
@@ -460,13 +460,13 @@ static void CLI_FetchLastCMD(const uint8_t direction)
     {
         if (CLI_KEY_VALUE_COMBINE_UP == direction)
         {
-            CLI_queue_last_cmd.pop_pos = CLI_queue_last_cmd.pop_pos > 0 ? CLI_queue_last_cmd.pop_pos - 1 : (CLI_DEPTH_QUEUE - 1U);
-            CLI_queue_last_cmd.pop_pos = CLI_queue_last_cmd.pop_pos > 0 ? CLI_queue_last_cmd.pop_pos - 1 : (CLI_DEPTH_QUEUE - 1U);
+            CLI_queue_last_cmd.pop_pos = CLI_queue_last_cmd.pop_pos > 0U ? CLI_queue_last_cmd.pop_pos - 1 : (CLI_DEPTH_QUEUE - 1U);
+            CLI_queue_last_cmd.pop_pos = CLI_queue_last_cmd.pop_pos > 0U ? CLI_queue_last_cmd.pop_pos - 1 : (CLI_DEPTH_QUEUE - 1U);
         }
         else if (CLI_KEY_VALUE_COMBINE_DOWN == direction)
         {
-            CLI_queue_last_cmd.pop_pos = CLI_queue_last_cmd.pop_pos < (CLI_DEPTH_QUEUE - 1U) ? CLI_queue_last_cmd.pop_pos + 1 : 0;
-            CLI_queue_last_cmd.pop_pos = CLI_queue_last_cmd.pop_pos < (CLI_DEPTH_QUEUE - 1U) ? CLI_queue_last_cmd.pop_pos + 1 : 0;
+            CLI_queue_last_cmd.pop_pos = CLI_queue_last_cmd.pop_pos < (CLI_DEPTH_QUEUE - 1U) ? CLI_queue_last_cmd.pop_pos + 1 : 0U;
+            CLI_queue_last_cmd.pop_pos = CLI_queue_last_cmd.pop_pos < (CLI_DEPTH_QUEUE - 1U) ? CLI_queue_last_cmd.pop_pos + 1 : 0U;
 
         }
     }
@@ -553,7 +553,7 @@ void CLI_PollService(void)
         {
             // Execute command
             if (RESULT_OK != CLICMD_MatchCMD(CLI_arg.p_cmd,
-                                             CLI_arg.p_args,
+                                             &CLI_arg.p_args,
                                              CLI_arg.num_arg,
                                              &CLI_circ_buff_hdl))
             {

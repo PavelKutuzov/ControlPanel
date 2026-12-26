@@ -2,6 +2,7 @@
 #include <stdint.h>
 #include <stddef.h>
 #include <stdbool.h>
+#include "crc.h"
 
 #define CRC32_POLYNOMIAL        (0x04C11DB7)
 #define CRC32_INIT_REMAIDER     (0xFFFFFFFF)

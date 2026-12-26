@@ -17,6 +17,8 @@
 
 #include "time_app.h"
 #include "FreeRTOS.h"
+#include "string.h"
+#include "task.h"
 
 
 

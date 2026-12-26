@@ -138,7 +138,7 @@ void HardFault_Handler(void)
     USART_Init(USART1, &USART_InitStruct);
     USART_Cmd(USART1, ENABLE);
 
-    int8_t msg[] = {"Hard Fault\n\r"};
+    char msg[] = {"Hard Fault\n\r"};
 
     while (true)
     {
@@ -167,6 +167,8 @@ void vApplicationStackOverflowHook( TaskHandle_t xTask, char *pcTaskName )
         while (RESET == USART_GetFlagStatus(USART1, USART_FLAG_TXE));
     }
 
+    (void) xTask;
+    (void) pcTaskName;
 }
 
 

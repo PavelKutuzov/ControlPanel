@@ -55,12 +55,7 @@
 #include <stdbool.h>
 #include "stm32f10x_flash.h"
 #include "flash_drv.h"
-
-// Get error tracer functions
-// #include "SEGGER_RTT.h"
-
-// Get flash memory functions
-
+#include "string.h"
 
 
 
@@ -807,7 +802,6 @@ STD_RESULT EMEEP_Store(const uint32_t nTargetAddress,
             if (nBankNumber < EMEEP_USED_BANKS_QTY)
             {
                 uint16_t nDataOffset = LOWORD(nTargetAddress);
-                uint32_t nRecordSize = EMEEP_banksStaticCfg[nBankNumber].nRecordSize;
                 EMEEP_nCurrentBankNumber = nBankNumber;
 
                 // Check data quantity parameter
@@ -889,72 +883,58 @@ STD_RESULT EMEEP_Store(const uint32_t nTargetAddress,
 
                                 if ((EMEEP_banksParams[nBankNumber].nNextRecordAddress & (nSectorSize - 1U)) == 0U)
                                 {
-                                    // Sector start address is reached
-                                    // Erase some sectors (prepare it for writing)
-                                    uint32_t nBytesToErase = 0U;
-                                    if (nRecordSize < nSectorSize)
+                                    #if (ON == EMEEP_INTERNAL_DIAGNOSTICS)
+                                    EMEEP_diagCounters[nBankNumber].nFlashEraseAttemptCnt ++;
+                                    #endif // #if (ON == EMEEP_INTERNAL_DIAGNOSTICS)
+
+                                    // Set a new current job
+                                    EMEEP_nCurrentJob = EMEEP_JOB_STORE;
+                                    FLASH_Unlock();
+
+                                    if (FLASH_COMPLETE == FLASH_ErasePage(EMEEP_banksParams[nBankNumber].nNextRecordAddress))
                                     {
-                                        // Erase one sector to write N records
-                                        nBytesToErase = nSectorSize;
-                                    }
-                                    else
-                                    {
-                                        // Erase N sectors to write one record
-                                        nBytesToErase = nRecordSize;
-                                    }
+                                        // Wait for callback erase event
+                                        EMEEP_FlashCallback(EMEEP_ERASE_EVENT_ID, MEM_JOB_RESULT_OK);
+                                        FLASH_Status result = FLASH_COMPLETE;
 
-                                        #if (ON == EMEEP_INTERNAL_DIAGNOSTICS)
-                                        EMEEP_diagCounters[nBankNumber].nFlashEraseAttemptCnt ++;
-                                        #endif // #if (ON == EMEEP_INTERNAL_DIAGNOSTICS)
-
-                                        // Set a new current job
-                                        EMEEP_nCurrentJob = EMEEP_JOB_STORE;
-                                        FLASH_Unlock();
-
-										if (FLASH_COMPLETE == FLASH_ErasePage(EMEEP_banksParams[nBankNumber].nNextRecordAddress))
+                                        for (uint32_t i = 0U; i < (EMEEP_banksStaticCfg[EMEEP_nCurrentBankNumber].nRecordSize / 4U); i++)
                                         {
-                                            // Wait for callback erase event
-                                            EMEEP_FlashCallback(EMEEP_ERASE_EVENT_ID, MEM_JOB_RESULT_OK);
-											FLASH_Status result = FLASH_COMPLETE;
+                                            result = FLASH_ProgramWord(EMEEP_banksParams[EMEEP_nCurrentBankNumber].nNextRecordAddress + (i * 4U),
+                                                                        *(((uint32_t*)&EMEEP_newRecordsContent[EMEEP_nCurrentBankNumber]) + i));
 
-											for (uint32_t i = 0U; i < (EMEEP_banksStaticCfg[EMEEP_nCurrentBankNumber].nRecordSize / 4U); i++)
+                                            if (FLASH_COMPLETE != result)
                                             {
-                                                result = FLASH_ProgramWord(EMEEP_banksParams[EMEEP_nCurrentBankNumber].nNextRecordAddress + (i * 4U),
-                                                                          *(((uint32_t*)&EMEEP_newRecordsContent[EMEEP_nCurrentBankNumber]) + i));
-
-                                                if (FLASH_COMPLETE != result)
-                                                {
-                                                    break;
-                                                }
+                                                break;
                                             }
+                                        }
 
-                                            if (FLASH_COMPLETE == result)
-                                            {
-                                                // Just wait for callback write event
-                                                EMEEP_FlashCallback(EMEEP_WRITE_EVENT_ID, MEM_JOB_RESULT_OK);
-                                            }
-                                            else
-                                            {
-                                                // Job failed
-                                                EMEEP_nJobResult = MEM_JOB_RESULT_NOT_OK;
-                                                EMEEP_nCurrentJob = EMEEP_JOB_IDLE;
-
-                                                // Update memory status
-                                                EMEEP_nMemoryStatusMask |= MEM_STATUS_WRITE_ERR_MASK;
-
-                                                if (NULL_PTR != EMEEP_pStoreCallback)
-                                                {
-                                                    // Notify user
-                                                    (EMEEP_pStoreCallback)(EMEEP_nStoreCallbackEventID, EMEEP_nJobResult);
-                                                }
-                                            }
+                                        if (FLASH_COMPLETE == result)
+                                        {
+                                            // Just wait for callback write event
+                                            EMEEP_FlashCallback(EMEEP_WRITE_EVENT_ID, MEM_JOB_RESULT_OK);
                                         }
                                         else
                                         {
+                                            // Job failed
+                                            EMEEP_nJobResult = MEM_JOB_RESULT_NOT_OK;
+                                            EMEEP_nCurrentJob = EMEEP_JOB_IDLE;
+
                                             // Update memory status
-                                            EMEEP_nMemoryStatusMask |= MEM_STATUS_ERASE_ERR_MASK;
-                                            nFuncResult = RESULT_NOT_OK;
+                                            EMEEP_nMemoryStatusMask |= MEM_STATUS_WRITE_ERR_MASK;
+
+                                            if (NULL_PTR != EMEEP_pStoreCallback)
+                                            {
+                                                // Notify user
+                                                (EMEEP_pStoreCallback)(EMEEP_nStoreCallbackEventID, EMEEP_nJobResult);
+                                            }
                                         }
+                                    }
+                                    else
+                                    {
+                                        // Update memory status
+                                        EMEEP_nMemoryStatusMask |= MEM_STATUS_ERASE_ERR_MASK;
+                                        nFuncResult = RESULT_NOT_OK;
+                                    }
 								}
 								else
 								{

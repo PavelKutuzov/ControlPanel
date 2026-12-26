@@ -59,9 +59,9 @@ extern "C" {
  ******************************************************************************/
 
 STD_RESULT CLICMD_MatchCMD(const char* const p_cmd,
-    					   const char* p_args[],
-    					   const uint8_t num_arg,
-                 stCIRCBUF* p_buf);
+    					             const char* p_args[],
+    					             const uint8_t num_arg,
+                           stCIRCBUF* p_buf);
 
 
 

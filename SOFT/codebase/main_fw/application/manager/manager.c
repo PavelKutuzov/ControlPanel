@@ -108,6 +108,8 @@ void MGMT_task_main(void *pvParameters)
 {
     MGMT_init();
 
+    (void) pvParameters;
+
     while (true)
     {
         control_poll();

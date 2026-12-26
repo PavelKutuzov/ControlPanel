@@ -22,7 +22,10 @@ extern "C" {
  * PUBLIC FUNCTION PROTOTYPES
  ******************************************************************************/
 
-void app_entry_point        (void);
+void app_entry_point(void);
+void TIM3_IRQHandler(void);
+void HardFault_Handler(void);
+
 
 /******************************************************************************
  * END OF HEADER'S CODE
